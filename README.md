@@ -25,7 +25,7 @@ Contoso University is an ASP.NET Core Razor Pages web application that demonstra
 
 ## Prerequisites
 
-### Mac Prerequisites
+### Mac Prerequisites .
 
 - [.NET 6.0 SDK](https://dotnet.microsoft.com/download/dotnet/6.0) or later
 - [Podman](https://podman.io/getting-started/installation) or [Docker Desktop](https://www.docker.com/products/docker-desktop)
