@@ -8,6 +8,26 @@ builder.Services.AddRazorPages();
 // Register AutoMapper with profiles in this assembly
 builder.Services.AddAutoMapper(typeof(Program));
 
+// Add API controllers
+builder.Services.AddControllers();
+
+// Configure CORS for React frontend
+var allowReactPolicy = "AllowReactApp";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: allowReactPolicy, policy =>
+    {
+        policy.WithOrigins("http://localhost:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
+// Swagger/OpenAPI
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 builder.Services.AddDbContext<SchoolContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SchoolContext")));
 
@@ -39,13 +59,22 @@ using (var scope = app.Services.CreateScope())
     DbInitializer.Initialize(context);
 }
 
-app.UseHttpsRedirection();
-app.UseStaticFiles();
+    app.UseHttpsRedirection();
+    app.UseStaticFiles();
 
-app.UseRouting();
+    app.UseRouting();
 
-app.UseAuthorization();
+    app.UseCors(allowReactPolicy);
 
-app.MapRazorPages();
+    app.UseAuthorization();
 
-app.Run();
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Contoso University API v1"));
+    }
+
+    app.MapControllers();
+    app.MapRazorPages();
+
+    app.Run();
